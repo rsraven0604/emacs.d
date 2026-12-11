@@ -246,6 +246,13 @@
                              (color-darken-name (doom-color 'fg) 6))
     (visual-line-mode 1)
     (add-hook 'post-command-hook #'my:org-toggle-wrap-at-table nil t))
+  (defun my:org-plan-read-only ()
+    "~/work の plan（YYYYMMDD-plan.org）は読み取り専用で開く（手で書き換えないため）。
+書きたいときは C-x C-q で外す。AI の書き込み後の整形（~/.claude/hooks/org-autoformat.py）は
+inhibit-read-only で通る。"
+    (when (and buffer-file-name
+               (string-match-p "/work/[0-9]\\{8\\}-plan\\.org\\'" (file-truename buffer-file-name)))
+      (read-only-mode 1)))
   :init
   (setq system-time-locale "C")
   (setq org-hide-leading-stars t)
@@ -266,6 +273,7 @@
   (setq org-clock-clocked-in-display 'frame-title)
   :hook
   (org-mode . my:org-setup-look)
+  (org-mode . my:org-plan-read-only)
   :config
   ;; org-agenda-filesの設定
   (setq org-agenda-files
