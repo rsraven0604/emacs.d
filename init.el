@@ -318,6 +318,39 @@ inhibit-read-only で通る。"
    ("M-n" . org-forward-same-level)
    ("M-p" . org-backward-same-level)))
 
+;; データ分析の学習ノート（~/sync/study/python/data_analysis/*.org）を新しく作ったら、
+;; 先頭の設定と「準備」のブロックを入れる。入れたあとで org を読み直し、#+PROPERTY を効かせる
+;; （開いたあとで貼り付けただけでは効かず、ブロックの結果が None になったため。2026-12-11）。
+;; 雛形の元は ~/sync/study/python/data_analysis/00_setup.org。
+(defun my:study-da-insert-header ()
+  "新しいデータ分析の学習ノートに、先頭の設定と「準備」のブロックを入れる。"
+  (when (and buffer-file-name
+             (not (file-exists-p buffer-file-name))
+             (= (buffer-size) 0)
+             (string-match-p "/sync/study/python/data_analysis/[^/]*\\.org\\'" buffer-file-name))
+    (insert "#+TITLE: " (read-string "ノートのタイトル: ") "\n"
+            "#+DATE: " (format-time-string "%Y-%m-%d") "\n"
+            "#+PROPERTY: header-args:python :python ~/repos/pystudy/.venv/bin/python :session da :results output\n"
+            "#+STARTUP: inlineimages\n"
+            "\n"
+            "* 準備（最初に 1 回実行する）\n"
+            "#+begin_src python\n"
+            "import os\n"
+            "\n"
+            "import matplotlib\n"
+            "matplotlib.use(\"Agg\")  # 画面を開かず、画像ファイルに描く\n"
+            "import matplotlib.pyplot as plt\n"
+            "import numpy as np\n"
+            "import pandas as pd\n"
+            "\n"
+            "os.makedirs(\"img\", exist_ok=True)\n"
+            "plt.rcParams[\"font.family\"] = \"Noto Sans CJK JP\"\n"
+            "#+end_src\n"
+            "\n")
+    (org-mode-restart)
+    (goto-char (point-max))))
+(add-hook 'find-file-hook #'my:study-da-insert-header)
+
 (use-package org-agenda
   :commands org-agenda
   :preface
